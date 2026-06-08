@@ -1016,7 +1016,21 @@ void OsmLuaProcessing::RestartRelations() {
 }
 
 std::string OsmLuaProcessing::FindInRelation(const std::string &key) {
-	return osmStore.scannedRelations.get_relation_tag(relationList[relationSubscript].first, key);
+	if (relationSubscript >= relationList.size()) {
+		std::cerr << "FindInRelation: invalid subscript " << relationSubscript << std::endl;
+		return "";
+	}
+
+	const auto &rel = relationList[relationSubscript];
+
+	if (rel.first == 0) {
+		std::cerr << "FindInRelation: null relation id for key " << key << std::endl;
+		return "";
+	}
+
+	auto val = osmStore.scannedRelations.get_relation_tag(rel.first, key);
+
+	return val;
 }
 
 // Record attribute name/type for vector_layers table
